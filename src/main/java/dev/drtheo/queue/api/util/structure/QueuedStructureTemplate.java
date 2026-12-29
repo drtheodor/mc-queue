@@ -59,8 +59,8 @@ public class QueuedStructureTemplate {
 
         List<StructureTemplate.StructureBlockInfo> randomBlocks = placementData.getRandomBlockInfos(this.blockInfoLists, pos).getAll();
 
-        List<BlockPos> flowingFluid = new ArrayList<>(placementData.shouldPlaceFluids() ? randomBlocks.size() : 0);
-        List<BlockPos> stillFluid = new ArrayList<>(placementData.shouldPlaceFluids() ? randomBlocks.size() : 0);
+        List<BlockPos> flowingFluid = new ArrayList<>(placementData.shouldApplyWaterlogging() ? randomBlocks.size() : 0);
+        List<BlockPos> stillFluid = new ArrayList<>(placementData.shouldApplyWaterlogging() ? randomBlocks.size() : 0);
 
         if (randomBlocks.isEmpty() && (placementData.shouldIgnoreEntities() || this.entities.isEmpty()) || this.size.getX() < 1 || this.size.getY() < 1 || this.size.getZ() < 1)
             return Optional.empty();
@@ -91,7 +91,7 @@ public class QueuedStructureTemplate {
             if (blockBox != null && !blockBox.contains(blockPos))
                 return false;
 
-            FluidState fluidState = placementData.shouldPlaceFluids() ? world.getFluidState(blockPos) : null;
+            FluidState fluidState = placementData.shouldApplyWaterlogging() ? world.getFluidState(blockPos) : null;
             BlockState blockState = blockInfo.state().mirror(placementData.getMirror()).rotate(placementData.getRotation());
 
             if (blockInfo.nbt() != null)
@@ -113,7 +113,7 @@ public class QueuedStructureTemplate {
 
             // !
             if (blockInfo.nbt() != null && blockEntity != null)
-                this.readNbt(blockEntity, blockInfo.nbt(), random);
+                this.readNbt(world, blockEntity, blockInfo.nbt(), random);
 
             if (fluidState == null)
                 return false;
@@ -148,11 +148,11 @@ public class QueuedStructureTemplate {
                 }));
     }
 
-    protected void readNbt(BlockEntity blockEntity, NbtCompound nbt, Random random) {
+    protected void readNbt(ServerWorldAccess world, BlockEntity blockEntity, NbtCompound nbt, Random random) {
         if (blockEntity instanceof LootableContainerBlockEntity)
             nbt.putLong("LootTableSeed", random.nextLong());
 
-        blockEntity.readNbt(nbt);
+        blockEntity.read(nbt, world.getRegistryManager());
     }
 
     private void update(ServerWorldAccess world, StructurePlacementData placementData, List<Pair<BlockPos, NbtCompound>> nbtList, int x1, int y1, int z1, int x2, int y2, int z2, int flags) {
@@ -250,7 +250,7 @@ public class QueuedStructureTemplate {
                 if (initializeMobs && entity instanceof MobEntity mob)
                     mob.initialize(world, world.getLocalDifficulty(
                             BlockPos.ofFloored(vec3d2)
-                    ), SpawnReason.STRUCTURE, null, nbtCompound);
+                    ), SpawnReason.STRUCTURE, null);
 
                 world.spawnEntityAndPassengers(entity);
             });

@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.6-SNAPSHOT'
+    id 'fabric-loom' version '1.20-SNAPSHOT'
     id 'maven-publish'
 }
 
@@ -12,7 +12,7 @@ base {
 
 repositories {
     maven {
-        url "https://theo.is-a.dev/maven-repo/"
+        url "https://theo.is-a.dev/maven/"
     }
 }
 
